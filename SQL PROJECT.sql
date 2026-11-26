@@ -1,0 +1,116 @@
+
+USE swiggy;
+-- UNDERSTAND THE DATASET
+
+SELECT * FROM restaurants ;
+-- FIND HOW MANY RESTAURANTS AND CITIES ARE PRESENTED IN THE DATASET
+SELECT count(*) AS total_no_restaurants,
+COUNT(DISTINCT(city)) as total_cities
+FROM restaurants;
+-- FIND OUT HOW MANY CUISINES ARE PRESENTED IN THE DATASET
+SELECT count(DISTINCT(cuisine))  AS TOTAL_CUISINE from restaurants ;
+
+-- VIEW ALL THE CUISINES THAT ARE PRESENTED IN THE DATASET
+SELECT DISTINCT(cuisine)  AS CUISINES from restaurants ;
+
+-- DATA CLEANING
+
+
+-- CHECKING NULL VALUES 
+SELECT * FROM restaurants
+WHERE city IS NULL
+OR cuisine IS NULL
+OR cost IS NULL ;
+
+-- CHECKING DUPLICATES 
+SELECT name, city, link, COUNT(*) AS duplicates
+FROM restaurants
+GROUP BY name, city, link
+HAVING COUNT(*) > 1 ;
+
+-- CHECKING INCORRECT RATING > 5
+SELECT * from restaurants
+WHERE RATING > 5;
+
+-- EXPLORATORY DATA ANALYSIS (EDA)
+
+
+-- TOP ARE  THE HIGHLY RATED RESTAURANT
+SELECT * FROM restaurants
+WHERE rating_count > 100
+ORDER BY rating DESC
+LIMIT 10;
+
+-- MOST EXPENSIVE RESTAURANT
+SELECT * FROM restaurants 
+order by cost DESC
+limit 10;
+
+-- CHEAPEST RESTAURANTS 
+SELECT * FROM restaurants 
+order by cost asc
+limit 10;
+
+-- AVG RATING FOR EACH CITY
+SELECT city, AVG(rating) AVG_RATING
+FROM restaurants
+GROUP BY city
+ORDER BY AVG_RATING desc
+LIMIT 10 ;
+
+
+-- FIND OUT TOP 5 CITIES WHICH HAVE MOST RESTAURANTS 
+SELECT COUNT(NAME) AS NO_OF_RESTAURANTS, city from restaurants
+group by city
+order by NO_OF_RESTAURANTS DESC
+LIMIT 5 ;
+
+-- FIND OUT TOP 5 CITIES WHICH GENERATE MAXIMUM REVENUE
+SELECT SUM(rating_count*cost) AS APPROX_REVENUE, city
+FROM restaurants
+GROUP BY city
+ORDER by APPROX_REVENUE DESC
+LIMIT 5 ;
+
+-- WHICH CITY IS THE EXPENSIVE TO EAT FOR 2 PEOPLE 
+SELECT city, AVG(cost) AS AVG_COST 
+FROM restaurants
+GROUP BY city
+ORDER BY AVG_COST DESC 
+LIMIT 5;
+
+-- TOP 5 CUISINES WHICH IS POPULAR 
+SELECT cuisine, SUM(rating_count) as popularity
+from restaurants
+group by cuisine 
+order by popularity desc
+limit 5;
+
+-- BEST CUISINE BY RATING 
+SELECT cuisine, ROUND(AVG(rating),2) AS AVG_RATING
+FROM restaurants 
+GROUP BY cuisine 
+ORDER BY AVG_RATING DESC 
+LIMIT 10 ;
+
+
+-- ADVANCED SQL QUERIES 
+-- RESTAURANTS ABOVE AVG RATING
+
+SELECT name, rating,city 
+FROM restaurants 
+WHERE rating > ( SELECT AVG(rating) as avg_rating
+FROM restaurants);
+
+-- RANK RESTAURANTS AS PER CITY
+
+SELECT name, city, rating, RANK() OVER(PARTITION BY city ORDER BY rating DESC) AS RANKING
+FROM restaurants ;
+
+
+
+
+
+
+
+
